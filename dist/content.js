@@ -2500,11 +2500,11 @@
 
   // src/pension-policy.js
   var PENSION_LATEST_CHECK_INTERVAL_MS = 30 * 24 * 60 * 60 * 1e3;
-  var BUNDLED_PENSION_SEED_VERSION = "2026-11-game-directory-v8";
+  var BUNDLED_PENSION_SEED_VERSION = "2026-12-game-directory-v9";
   var BUNDLED_PENSION_POLICY = Object.freeze({
-    requiredLatestMonth: "2026-11",
-    checkedAt: "2026-11-24T00:00:00+09:00",
-    nextCheckAt: "2026-12-24T00:00:00+09:00"
+    requiredLatestMonth: "2026-12",
+    checkedAt: "2026-12-24T00:00:00+09:00",
+    nextCheckAt: "2027-01-26T00:00:00+09:00"
   });
   function normalizePensionMonth(value) {
     const match = cleanText(value).match(/^(20\d{2})\D?(0?[1-9]|1[0-2])$/);
@@ -3495,7 +3495,7 @@
         ...data.pensionPolicy,
         requiredLatestMonth: month,
         checkedAt,
-        nextCheckAt: null
+        nextCheckAt: month === data.pensionPolicy.requiredLatestMonth ? data.pensionPolicy.nextCheckAt : null
       });
       return data;
     });
@@ -3515,7 +3515,8 @@
         ...currentPolicy,
         requiredLatestMonth,
         checkedAt,
-        nextCheckAt: checkedAt === currentPolicy.checkedAt ? currentPolicy.nextCheckAt : bundledPolicy.nextCheckAt,
+        // A portal check before upgrading may already have seen this release.
+        nextCheckAt: requiredLatestMonth === bundledPolicy.requiredLatestMonth ? bundledPolicy.nextCheckAt : currentPolicy.nextCheckAt,
         bundledSeedApplied: true,
         bundledSeedVersion: version
       });
